@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>San Mungo: El Brote Psicótico Misterioso</title>
+    <style>
+        /* CSS - Estética San Mungo / Harry Potter */
+        :root {
+            --gold: #d4af37;
+            --purple: #3c1361;
+            --dark-bg: #0d0d0d;
+            --parchment: #f4e4bc;
+            --magic-glow: rgba(212, 175, 55, 0.4);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--dark-bg);
+            color: var(--parchment);
+            font-family: 'Georgia', serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        #game-container {
+            width: 90%;
+            max-width: 700px;
+            background: linear-gradient(145deg, #1a1a1a, #2e003e);
+            border: 3px solid var(--gold);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 0 30px var(--magic-glow);
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Fondo de Estrellas/Magia */
+        #magic-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 1;
+            background: radial-gradient(circle at center, #1b002a 0%, #000 100%);
+        }
+
+        .screen { display: none; text-align: center; }
+        .active { display: block; animation: spellCast 0.8s ease-out; }
+
+        @keyframes spellCast {
+            0% { opacity: 0; transform: scale(0.9) rotate(-2deg); filter: blur(10px); }
+            100% { opacity: 1; transform: scale(1) rotate(0deg); filter: blur(0); }
+        }
+
+        h1 { color: var(--gold); text-transform: uppercase; letter-spacing: 5px; margin-bottom: 10px; font-size: 2.2rem; }
+        h2 { color: var(--gold); font-style: italic; font-weight: normal; margin-top: 0; }
+
+        .svg-icon { width: 80px; height: 80px; fill: var(--gold); margin: 20px auto; display: block; }
+
+        .narrative {
+            background: rgba(0,0,0,0.6);
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 5px solid var(--gold);
+            text-align: left;
+            line-height: 1.6;
+            margin: 20px 0;
+            font-size: 1.1rem;
+        }
+
+        .question-card { background: rgba(255,255,255,0.05); padding: 25px; border-radius: 15px; margin: 20px 0; }
+
+        .options { display: grid; gap: 12px; margin-top: 20px; }
+
+        button {
+            background: transparent;
+            color: var(--parchment);
+            border: 1px solid var(--gold);
+            padding: 15px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: 0.3s;
+            border-radius: 8px;
+            font-family: 'Georgia', serif;
+        }
+
+        button:hover { background: var(--gold); color: #000; box-shadow: 0 0 15px var(--gold); }
+
+        .btn-magic {
+            background: var(--gold);
+            color: #000;
+            font-weight: bold;
+            padding: 15px 40px;
+            border: none;
+            margin-top: 20px;
+            text-transform: uppercase;
+        }
+
+        .feedback { height: 30px; margin-top: 15px; font-weight: bold; }
+        .correct { color: #00ff88; text-shadow: 0 0 10px #00ff88; }
+        .incorrect { color: #ff4444; text-shadow: 0 0 10px #ff4444; }
+
+        .progress { width: 100%; height: 6px; background: #222; border-radius: 3px; margin: 20px 0; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--gold); width: 0%; transition: 0.5s; }
+
+        .code-box { font-size: 3rem; color: var(--gold); letter-spacing: 15px; margin: 20px; text-shadow: 0 0 20px var(--gold); }
+
+        #mute-btn {
+            position: absolute; top: 10px; right: 10px;
+            background: none; border: none; color: var(--gold); cursor: pointer; font-size: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+
+<div id="magic-bg"></div>
+
+<div id="game-container">
+    <button id="mute-btn" onclick="toggleMusic()">🔊</button>
+
+    <!-- INICIO -->
+    <div id="screen-intro" class="screen active">
+        <svg class="svg-icon" viewBox="0 0 24 24"><path d="M12,2L4.5,20.29L5.21,21L12,18L18.79,21L19.5,20.29L12,2Z"/></svg>
+        <h1>San Mungo</h1>
+        <h2>Brote Psicótico Misterioso</h2>
+        <div class="narrative">
+            ¡Sanador! Un grupo de magos ha ingerido por error una remesa de "Poción de Sueño Eterno" adulterada con extractos muggles. 
+            Presentan cuadros de agitación, alucinaciones y disociación. 
+            Debes resolver los enigmas neurocientíficos para obtener los 4 números del contrahechizo <i>"Liber Mens"</i>.
+        </div>
+        <button class="btn-magic" onclick="initGame()">Comenzar Sanación</button>
+    </div>
+
+    <!-- JUEGO -->
+    <div id="screen-game" class="screen">
+        <div id="chamber-info" style="font-size: 0.9rem; color: var(--gold); text-transform: uppercase;"></div>
+        <div class="progress"><div id="progress-fill" class="progress-fill"></div></div>
+        
+        <div id="question-content"></div>
+        <div id="feedback" class="feedback"></div>
+    </div>
+
+    <!-- CÓDIGO DE CÁMARA -->
+    <div id="screen-reward" class="screen">
+        <svg class="svg-icon" viewBox="0 0 24 24"><path d="M12,17.27L18.18,21L16.54,13.97L22,9.24L14.81,8.62L12,2L9.19,8.62L2,9.24L7.45,13.97L5.82,21L12,17.27Z"/></svg>
+        <h1>Cámara Purificada</h1>
+        <p>Has obtenido un fragmento del código sagrado:</p>
+        <div class="code-box" id="chamber-digit">?</div>
+        <button class="btn-magic" onclick="goToNextChamber()">Avanzar</button>
+    </div>
+
+    <!-- FINAL -->
+    <div id="screen-final" class="screen">
+        <h1>Puerta de San Mungo</h1>
+        <div class="narrative">Introduce los 4 dígitos recolectados para sellar el brote psicótico y salvar a los pacientes.</div>
+        <input type="text" id="final-input" maxlength="4" style="background:none; border:2px solid var(--gold); color:var(--gold); font-size:2rem; text-align:center; width:150px; padding:10px; margin:20px;">
+        <br>
+        <button class="btn-magic" onclick="verifyFinalCode()">Conjurar Contrahechizo</button>
+        <div id="final-feedback" class="feedback"></div>
+    </div>
+
+    <!-- VICTORIA -->
+    <div id="screen-victory" class="screen">
+        <svg class="svg-icon" viewBox="0 0 24 24"><path d="M12,2L1,21H23M12,6L19.53,19H4.47M11,10V14H13V10M11,16V18H13V16"/></svg>
+        <h1>¡Misión Cumplida!</h1>
+        <div class="narrative">
+            El brote ha sido contenido. Los pacientes recobran la consciencia y la sinestesia ha desaparecido. 
+            Tu maestría en neuroeducación y psiquiatría ha salvado el hospital.
+        </div>
+        <button class="btn-magic" onclick="location.reload()">Nueva Guardia</button>
+    </div>
+</div>
+
+<script>
+    /* --- MOTOR DE AUDIO (SINTETIZADOR WEB) --- */
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx;
+    let musicNode;
+    let isMuted = false;
+
+    function initAudio() {
+        if (!audioCtx) audioCtx = new AudioCtx();
+    }
+
+    function playTone(freq, type, duration, vol = 0.1) {
+        initAudio();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function playMagicMusic() {
+        initAudio();
+        if (musicNode) return;
+        
+        const notes = [493.88, 659.25, 783.99, 739.99, 659.25, 987.77, 880.00, 739.99]; // Inspirado en Hedwig
+        let i = 0;
+
+        function playNextNote() {
+            if (isMuted) return;
+            playTone(notes[i], 'triangle', 1.5, 0.05);
+            i = (i + 1) % notes.length;
+            musicNode = setTimeout(playNextNote, 1000);
+        }
+        playNextNote();
+    }
+
+    function toggleMusic() {
+        isMuted = !isMuted;
+        document.getElementById('mute-btn').innerText = isMuted ? "🔇" : "🔊";
+        if (!isMuted) playMagicMusic();
+    }
+
+    /* --- LÓGICA DEL JUEGO --- */
+    const questions = [
+        { q: "El mecanismo principal de los alucinógenos en el SNC implica:", options: ["Antagonismo GABA-A", "Agonismo parcial en receptores 5-HT", "Bloqueo dopaminérgico D2", "Inhibición de recaptura de serotonina"], ans: 1 },
+        { q: "En el sistema nervioso periférico, los alucinógenos funcionan como:", options: ["Agonistas dopaminérgicos", "Antagonistas serotoninérgicos", "Bloqueadores NMDA", "Moduladores GABA"], ans: 1 },
+        { q: "¿Cuál de las siguientes plantas contiene mescalina?", options: ["Brugmansia arborea", "Lophophora williamsii", "Psilocybe mexicana", "Banisteriopsis caapi"], ans: 1 },
+        { q: "La psilocibina proviene de:", options: ["Hongos del género Psilocybe", "Peyote", "Floripondio", "Iboga"], ans: 0 },
+        { q: "La salvinorina se encuentra en:", options: ["Tabernanthe iboga", "Salvia divinorum", "Datura innoxia", "Bufo sp."], ans: 1 },
+        { q: "¿Cuál es un efecto característico de los alucinógenos?", options: ["Bradipsiquia profunda", "Sinestesia", "Hipotermia", "Depresión respiratoria"], ans: 1 },
+        { q: "La dilatación pupilar en alucinógenos se asocia con:", options: ["Estimulación simpática", "Bloqueo colinérgico exclusivo", "Depresión parasimpática central", "Bloqueo GABAérgico"], ans: 0 },
+        { q: "¿Cuál es un riesgo psicológico frecuente con alucinógenos?", options: ["Euforia persistente", "Ansiedad y pánico", "Sedación profunda", "Amnesia retrógrada permanente"], ans: 1 },
+        { q: "Las reviviscencias se refieren a:", options: ["Síndrome de abstinencia", "Reexperimentación posterior del episodio", "Tolerancia cruzada", "Estado psicótico permanente"], ans: 1 },
+        { q: "La fenciclidina (PCP) es:", options: ["De origen vegetal", "Sintética y anestésica", "Un opioide", "Un estimulante anfetamínico"], ans: 1 },
+        { q: "La ketamina pertenece al grupo de:", options: ["Benzodiacepinas", "Opiáceos", "Derivados de PCP", "ISRS"], ans: 2 },
+        { q: "Un signo clínico característico de PCP es:", options: ["Nistagmo", "Miosis", "Hipotensión", "Bradicardia"], ans: 0 },
+        { q: "¿Cuál es una complicación médica grave asociada a PCP?", options: ["Hiponatremia", "Rabdomiólisis", "Hipotiroidismo", "Hemorragia cerebral espontánea"], ans: 1 },
+        { q: "El deterioro de procesos cognitivos es un riesgo asociado principalmente a:", options: ["PCP y similares", "Cafeína", "Alcohol leve", "Nicotina"], ans: 0 },
+        { q: "La despersonalización intensa es más típica de:", options: ["Alucinógenos clásicos", "Disociativos tipo PCP", "Opiáceos", "Estimulantes"], ans: 1 },
+        { q: "¿Cuál es un efecto autonómico frecuente en alucinógenos?", options: ["Hipoglucemia", "Taquicardia", "Bradicardia", "Hipotensión severa"], ans: 1 },
+        { q: "La hiperreflexia puede observarse en:", options: ["Intoxicación por PCP", "Intoxicación por opioides", "Abstinencia alcohólica leve", "Benzodiacepinas"], ans: 0 },
+        { q: "El empeoramiento de síntomas psiquiátricos es un riesgo descrito en:", options: ["Alucinógenos", "Antidepresivos ISRS", "Betabloqueadores", "Antihistamínicos"], ans: 0 },
+        { q: "La analgesia sin pérdida completa de conciencia es característica de:", options: ["LSD", "Psilocibina", "Ketamina", "Mescalina"], ans: 2 },
+        { q: "Un paciente con conducta violenta, hipertermia, acidosis y lenguaje incoherente probablemente consumió:", options: ["Psilocibina", "Mescalina", "PCP", "Harmina"], ans: 2 }
+    ];
+
+    const chambers = [
+        { name: "Cámara de los Alucinógenos", range: [0, 4], code: "9" },
+        { name: "Cámara de los Riesgos", range: [5, 9], code: "3" },
+        { name: "Cámara de los Disociativos", range: [10, 14], code: "4" },
+        { name: "Cámara de la Clínica", range: [15, 19], code: "7" }
+    ];
+
+    let currentChamber = 0;
+    let currentQuestion = 0;
+    const finalCode = "9347";
+
+    function showScreen(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+    }
+
+    function initGame() {
+        playMagicMusic();
+        startChamber();
+    }
+
+    function startChamber() {
+        currentQuestion = chambers[currentChamber].range[0];
+        updateUI();
+        showScreen('screen-game');
+    }
+
+    function updateUI() {
+        const q = questions[currentQuestion];
+        const chamber = chambers[currentChamber];
+        const progress = ((currentQuestion - chamber.range[0]) / 5) * 100;
+        
+        document.getElementById('chamber-info').innerText = chamber.name;
+        document.getElementById('progress-fill').style.width = progress + "%";
+        
+        let html = `<div class="question-card"><h3>${q.q}</h3><div class="options">`;
+        q.options.forEach((opt, i) => {
+            html += `<button onclick="checkAnswer(${i})">${opt}</button>`;
+        });
+        html += `</div></div>`;
+        document.getElementById('question-content').innerHTML = html;
+        document.getElementById('feedback').innerText = "";
+    }
+
+    function checkAnswer(idx) {
+        const q = questions[currentQuestion];
+        const feedback = document.getElementById('feedback');
+        
+        if (idx === q.ans) {
+            playTone(880, 'sine', 0.3, 0.1); // Sonido acierto
+            feedback.innerHTML = "<span class='correct'>¡Hechizo Correcto!</span>";
+            setTimeout(nextQuestion, 1000);
+        } else {
+            playTone(150, 'sawtooth', 0.5, 0.1); // Sonido error
+            feedback.innerHTML = "<span class='incorrect'>Energía inestable... Intenta de nuevo.</span>";
+        }
+    }
+
+    function nextQuestion() {
+        currentQuestion++;
+        if (currentQuestion > chambers[currentChamber].range[1]) {
+            playTone(1200, 'sine', 0.8, 0.1); // Sonido cámara completada
+            document.getElementById('chamber-digit').innerText = chambers[currentChamber].code;
+            showScreen('screen-reward');
+        } else {
+            updateUI();
+        }
+    }
+
+    function goToNextChamber() {
+        currentChamber++;
+        if (currentChamber >= chambers.length) {
+            showScreen('screen-final');
+        } else {
+            startChamber();
+        }
+    }
+
+    function verifyFinalCode() {
+        const val = document.getElementById('final-input').value;
+        if (val === finalCode) {
+            playTone(1500, 'sine', 1.5, 0.1);
+            showScreen('screen-victory');
+        } else {
+            playTone(100, 'square', 0.5, 0.1);
+            document.getElementById('final-feedback').innerText = "El código no encaja. Revisa tus pergaminos.";
+        }
+    }
+</script>
+
+</body>
+</html>
